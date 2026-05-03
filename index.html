@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Assembling the Ensemble — Cold War 寒戰 AI Design Project</title>
+<style>
+/* ===== RESET & BASE ===== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: #0a0a12;
+  color: #e0e0e8;
+  overflow-x: hidden;
+  line-height: 1.7;
+}
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: #0a0a12; }
+::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #d4a537, #1a3a6a); border-radius: 4px; }
+
+/* ===== CSS VARIABLES ===== */
+:root {
+  --gold: #d4a537;
+  --gold-light: #f0c95a;
+  --blue-deep: #0d1b3e;
+  --blue-mid: #1a3a6a;
+  --blue-accent: #3b82f6;
+  --red-accent: #ef4444;
+  --cyan: #22d3ee;
+  --dark: #0a0a12;
+  --dark-card: #12121f;
+  --dark-card-hover: #1a1a2e;
+  --text: #e0e0e8;
+  --text-muted: #8888a0;
+  --gemini-color: #4285f4;
+  --chatgpt-color: #10a37f;
+  --claude-color: #d97706;
+  --notebooklm-color: #ea4335;
+  --youtube-color: #ff0000;
+  --codex-color: #8b5cf6;
+}
+
+/* ===== NAVIGATION ===== */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  background: rgba(10, 10, 18, 0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(212, 165, 55, 0.15);
+  padding: 0 2rem;
+  transition: transform 0.3s ease;
+}
+nav.hidden { transform: translateY(-100%); }
+.nav-inner {
+  max-width: 1200px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 60px;
+}
+.nav-logo {
+  font-size: 1.1rem; font-weight: 700;
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  letter-spacing: 0.5px;
+}
+.nav-links { display: flex; gap: 1.5rem; list-style: none; }
+.nav-links a {
+  color: var(--text-muted); text-decoration: none; font-size: 0.85rem;
+  font-weight: 500; transition: color 0.3s;
+  position: relative;
+}
+.nav-links a::after {
+  content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 2px;
+  background: var(--gold); transition: width 0.3s;
+}
+.nav-links a:hover, .nav-links a.active { color: var(--gold); }
+.nav-links a:hover::after, .nav-links a.active::after { width: 100%; }
+
+/* ===== PROGRESS BAR ===== */
+.progress-bar {
+  position: fixed; top: 60px; left: 0; height: 3px; z-index: 999;
+  background: linear-gradient(90deg, var(--gold), var(--cyan), var(--gold-light));
+  transition: width 0.1s linear;
+  box-shadow: 0 0 10px rgba(212, 165, 55, 0.5);
+}
+
+/* ===== HERO ===== */
+.hero {
+  min-height: 100vh; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center;
+  position: relative; overflow: hidden;
+  padding: 2rem;
+}
+.hero-bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse at 20% 50%, rgba(26, 58, 106, 0.4) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 50%, rgba(212, 165, 55, 0.15) 0%, transparent 60%),
+    radial-gradient(ellipse at 50% 100%, rgba(13, 27, 62, 0.6) 0%, transparent 50%);
+}
+/* Animated particles */
+.particles {
+  position: absolute; inset: 0; overflow: hidden;
+}
+.particle {
+  position: absolute; width: 3px; height: 3px;
+  background: var(--gold); border-radius: 50%;
+  opacity: 0; animation: float-particle 8s infinite;
+}
+@keyframes float-particle {
+  0% { opacity: 0; transform: translateY(100vh) scale(0); }
+  10% { opacity: 0.8; }
+  90% { opacity: 0.3; }
+  100% { opacity: 0; transform: translateY(-10vh) scale(1); }
+}
+
+.hero-content { position: relative; z-index: 2; }
+.hero-badge {
+  display: inline-block; padding: 0.4rem 1.2rem;
+  border: 1px solid rgba(212, 165, 55, 0.4);
+  border-radius: 50px; font-size: 0.8rem; color: var(--gold);
+  letter-spacing: 2px; text-transform: uppercase;
+  margin-bottom: 2rem;
+  animation: pulse-border 3s infinite;
+}
+@keyframes pulse-border {
+  0%, 100% { border-color: rgba(212, 165, 55, 0.4); box-shadow: 0 0 0 0 rgba(212, 165, 55, 0); }
+  50% { border-color: rgba(212, 165, 55, 0.8); box-shadow: 0 0 20px rgba(212, 165, 55, 0.15); }
+}
+
+.hero h1 {
+  font-size: clamp(2.5rem, 7vw, 5rem);
+  font-weight: 800;
+  line-height: 1.1;
+  margin-bottom: 0.5rem;
+}
+.hero h1 .line1 {
+  display: block;
+  background: linear-gradient(135deg, #ffffff, #c0c0d0);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.hero h1 .line2 {
+  display: block;
+  background: linear-gradient(135deg, var(--gold), var(--gold-light), var(--cyan));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-size: 200% auto;
+  animation: shimmer 4s linear infinite;
+}
+@keyframes shimmer {
+  0% { background-position: 0% center; }
+  100% { background-position: 200% center; }
+}
+
+.hero-chinese {
+  font-size: clamp(1.2rem, 3vw, 2rem);
+  color: var(--text-muted);
+  margin-bottom: 2rem;
+  font-weight: 300;
+  letter-spacing: 8px;
+}
+
+.hero-subtitle {
+  font-size: clamp(1rem, 2vw, 1.3rem);
+  color: var(--text-muted); max-width: 700px;
+  margin: 0 auto 3rem;
+  line-height: 1.8;
+}
+.hero-subtitle em {
+  color: var(--gold); font-style: normal; font-weight: 600;
+}
+
+.scroll-indicator {
+  position: absolute; bottom: 2rem;
+  display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+  animation: bob 2s ease-in-out infinite;
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(10px); }
+}
+.scroll-indicator span { font-size: 0.75rem; color: var(--text-muted); letter-spacing: 2px; text-transform: uppercase; }
+.scroll-arrow { width: 20px; height: 20px; border-right: 2px solid var(--gold); border-bottom: 2px solid var(--gold); transform: rotate(45deg); }
+
+/* ===== SECTIONS ===== */
+section { padding: 6rem 2rem; position: relative; }
+.section-inner { max-width: 1100px; margin: 0 auto; }
+
+/* ===== PHILOSOPHY SECTION ===== */
+.philosophy {
+  background: linear-gradient(180deg, var(--dark) 0%, var(--blue-deep) 50%, var(--dark) 100%);
+}
+.philosophy-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem; margin-top: 3rem;
+}
+.philosophy-card {
+  background: rgba(18, 18, 31, 0.8);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 16px; padding: 2rem;
+  transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+  cursor: default;
+  position: relative; overflow: hidden;
+}
+.philosophy-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: var(--card-accent, var(--gold));
+  transform: scaleX(0); transform-origin: left;
+  transition: transform 0.4s ease;
+}
+.philosophy-card:hover { transform: translateY(-6px); border-color: rgba(212, 165, 55, 0.2); background: var(--dark-card-hover); }
+.philosophy-card:hover::before { transform: scaleX(1); }
+.philosophy-card .icon {
+  font-size: 2rem; margin-bottom: 1rem;
+  width: 56px; height: 56px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 14px;
+  background: rgba(212, 165, 55, 0.1);
+}
+.philosophy-card h3 { font-size: 1.15rem; margin-bottom: 0.5rem; color: #fff; }
+.philosophy-card p { font-size: 0.9rem; color: var(--text-muted); line-height: 1.6; }
+
+/* ===== ENSEMBLE DIAGRAM ===== */
+.ensemble-section {
+  background: var(--dark);
+  text-align: center;
+}
+.ensemble-diagram {
+  position: relative; width: 520px; height: 520px; margin: 3rem auto 0;
+  max-width: 90vw; aspect-ratio: 1;
+}
+.ensemble-center {
+  position: absolute; left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  width: 130px; height: 130px;
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  border-radius: 50%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 0.85rem; color: var(--dark);
+  box-shadow: 0 0 60px rgba(212, 165, 55, 0.3);
+  z-index: 10;
+  text-align: center;
+  line-height: 1.3;
+}
+.ensemble-center small { font-size: 0.65rem; font-weight: 500; opacity: 0.7; }
+
+.ensemble-node {
+  position: absolute;
+  width: 110px; height: 110px;
+  border-radius: 50%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 0.72rem;
+  border: 2px solid;
+  transition: all 0.4s ease;
+  cursor: pointer;
+  text-align: center;
+  line-height: 1.3;
+  z-index: 10;
+}
+.ensemble-node:hover {
+  box-shadow: 0 0 30px var(--node-color);
+  filter: brightness(1.3);
+}
+.ensemble-node small { font-size: 0.6rem; font-weight: 400; opacity: 0.8; margin-top: 2px; }
+
+/* Node colors only — positions set by JS for perfect circle */
+.node-youtube { --node-color: var(--youtube-color); background: rgba(255, 0, 0, 0.12); border-color: var(--youtube-color); color: var(--youtube-color); }
+.node-gemini { --node-color: var(--gemini-color); background: rgba(66, 133, 244, 0.15); border-color: var(--gemini-color); color: var(--gemini-color); }
+.node-notebooklm { --node-color: var(--notebooklm-color); background: rgba(234, 67, 53, 0.15); border-color: var(--notebooklm-color); color: var(--notebooklm-color); }
+.node-chatgpt { --node-color: var(--chatgpt-color); background: rgba(16, 163, 127, 0.15); border-color: var(--chatgpt-color); color: var(--chatgpt-color); }
+.node-claude { --node-color: var(--claude-color); background: rgba(217, 119, 6, 0.15); border-color: var(--claude-color); color: var(--claude-color); }
+.node-codex { --node-color: var(--codex-color); background: rgba(139, 92, 246, 0.15); border-color: var(--codex-color); color: var(--codex-color); }
+/* Step number badge on each node */
+.ensemble-node .step-num {
+  position: absolute; top: -6px; right: -6px;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--dark); border: 2px solid;
+  border-color: inherit; color: inherit;
+  font-size: 0.55rem; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+}
+.ensemble-node .step-num-coda {
+  position: absolute; top: -6px; left: -6px;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--dark); border: 2px solid;
+  border-color: inherit; color: inherit;
+  font-size: 0.55rem; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+}
+/* Full-circle arrow on YouTube node */
+.ensemble-node.node-start-end {
+  box-shadow: 0 0 20px rgba(255, 0, 0, 0.25);
+}
+.ensemble-node.node-start-end::before {
+  content: ''; position: absolute; inset: -8px;
+  border: 2px dashed rgba(255, 0, 0, 0.35);
+  border-radius: 50%;
+  animation: spin-slow 12s linear infinite;
+}
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+
+/* Connection lines (SVG) */
+.ensemble-lines {
+  position: absolute; inset: 0; z-index: 1;
+}
+.ensemble-lines line {
+  stroke: rgba(212, 165, 55, 0.2); stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+  animation: dash-flow 2s linear infinite;
+}
+@keyframes dash-flow {
+  to { stroke-dashoffset: -20; }
+}
+
+/* ===== TIMELINE ===== */
+.timeline-section {
+  background: linear-gradient(180deg, var(--dark) 0%, rgba(13, 27, 62, 0.3) 50%, var(--dark) 100%);
+}
+.timeline { position: relative; margin-top: 4rem; }
+.timeline::before {
+  content: ''; position: absolute; left: 50%; top: 0; bottom: 0;
+  width: 3px; background: linear-gradient(180deg, var(--gold), var(--blue-accent), var(--gold));
+  transform: translateX(-50%);
+}
+
+.timeline-item {
+  display: flex; align-items: flex-start; gap: 3rem;
+  margin-bottom: 4rem; position: relative;
+  opacity: 0; transform: translateY(40px);
+  transition: all 0.7s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+.timeline-item.visible { opacity: 1; transform: translateY(0); }
+
+.timeline-item:nth-child(odd) { flex-direction: row; padding-right: calc(50% + 2rem); }
+.timeline-item:nth-child(even) { flex-direction: row-reverse; padding-left: calc(50% + 2rem); }
+
+.timeline-dot {
+  position: absolute; left: 50%; top: 1.5rem;
+  width: 18px; height: 18px; border-radius: 50%;
+  transform: translateX(-50%);
+  border: 3px solid var(--gold);
+  background: var(--dark);
+  z-index: 5;
+  transition: all 0.3s;
+}
+.timeline-item.visible .timeline-dot {
+  background: var(--gold);
+  box-shadow: 0 0 20px rgba(212, 165, 55, 0.5);
+}
+
+.timeline-content {
+  background: var(--dark-card);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 16px; padding: 2rem;
+  flex: 1;
+  transition: border-color 0.3s;
+}
+.timeline-content:hover { border-color: rgba(212, 165, 55, 0.25); }
+
+.timeline-step {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  font-size: 0.75rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 2px;
+  margin-bottom: 0.75rem;
+  padding: 0.3rem 0.8rem; border-radius: 50px;
+}
+.step-gemini { background: rgba(66, 133, 244, 0.15); color: var(--gemini-color); }
+.step-chatgpt { background: rgba(16, 163, 127, 0.15); color: var(--chatgpt-color); }
+.step-claude { background: rgba(217, 119, 6, 0.15); color: var(--claude-color); }
+.step-notebooklm { background: rgba(234, 67, 53, 0.15); color: var(--notebooklm-color); }
+.step-youtube { background: rgba(255, 0, 0, 0.12); color: var(--youtube-color); }
+.step-meta { background: rgba(212, 165, 55, 0.15); color: var(--gold); }
+
+.timeline-content h3 { font-size: 1.25rem; color: #fff; margin-bottom: 0.5rem; }
+.timeline-content p { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem; }
+
+.timeline-links { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.timeline-link {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  padding: 0.4rem 1rem; border-radius: 8px;
+  font-size: 0.8rem; font-weight: 600;
+  text-decoration: none; transition: all 0.3s;
+  border: 1px solid;
+}
+.timeline-link:hover { transform: translateY(-2px); }
+.link-gemini { color: var(--gemini-color); border-color: rgba(66, 133, 244, 0.3); background: rgba(66, 133, 244, 0.08); }
+.link-gemini:hover { background: rgba(66, 133, 244, 0.2); border-color: var(--gemini-color); }
+.link-chatgpt { color: var(--chatgpt-color); border-color: rgba(16, 163, 127, 0.3); background: rgba(16, 163, 127, 0.08); }
+.link-chatgpt:hover { background: rgba(16, 163, 127, 0.2); border-color: var(--chatgpt-color); }
+.link-claude { color: var(--claude-color); border-color: rgba(217, 119, 6, 0.3); background: rgba(217, 119, 6, 0.08); }
+.link-claude:hover { background: rgba(217, 119, 6, 0.2); border-color: var(--claude-color); }
+.link-notebooklm { color: var(--notebooklm-color); border-color: rgba(234, 67, 53, 0.3); background: rgba(234, 67, 53, 0.08); }
+.link-notebooklm:hover { background: rgba(234, 67, 53, 0.2); border-color: var(--notebooklm-color); }
+.link-youtube { color: var(--youtube-color); border-color: rgba(255, 0, 0, 0.3); background: rgba(255, 0, 0, 0.08); }
+.link-youtube:hover { background: rgba(255, 0, 0, 0.2); border-color: var(--youtube-color); }
+.link-drive { color: var(--cyan); border-color: rgba(34, 211, 238, 0.3); background: rgba(34, 211, 238, 0.08); }
+.link-drive:hover { background: rgba(34, 211, 238, 0.2); border-color: var(--cyan); }
+.link-default { color: var(--gold); border-color: rgba(212, 165, 55, 0.3); background: rgba(212, 165, 55, 0.08); }
+.link-default:hover { background: rgba(212, 165, 55, 0.2); border-color: var(--gold); }
+
+/* ===== VIDEO EMBED ===== */
+.video-section { background: var(--dark); text-align: center; }
+.video-wrapper {
+  position: relative; max-width: 800px; margin: 3rem auto 0;
+  border-radius: 16px; overflow: hidden;
+  border: 1px solid rgba(212, 165, 55, 0.2);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+}
+.video-wrapper iframe {
+  width: 100%; aspect-ratio: 16/9; display: block; border: none;
+}
+
+/* ===== OUTPUTS GALLERY ===== */
+.gallery-section {
+  background: linear-gradient(180deg, var(--dark) 0%, var(--blue-deep) 50%, var(--dark) 100%);
+}
+.gallery-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem; margin-top: 3rem;
+}
+.gallery-card {
+  background: var(--dark-card);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 16px; overflow: hidden;
+  transition: all 0.4s ease;
+  cursor: pointer;
+  text-decoration: none;
+}
+.gallery-card:hover {
+  transform: translateY(-8px);
+  border-color: rgba(212, 165, 55, 0.3);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+}
+.gallery-card-visual {
+  height: 200px; display: flex; align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+}
+.gallery-card-visual::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(180deg, transparent 40%, var(--dark-card) 100%);
+  z-index: 2;
+}
+/* Rich card visuals */
+.gallery-card-visual .card-icon {
+  position: relative; z-index: 3;
+  font-size: 2.2rem; font-weight: 800;
+  letter-spacing: -1px;
+  text-shadow: 0 2px 20px rgba(0,0,0,0.5);
+}
+.gallery-card-visual .card-pattern {
+  position: absolute; inset: 0; opacity: 0.15;
+  transition: opacity 0.4s;
+}
+.gallery-card:hover .card-pattern { opacity: 0.3; }
+.gallery-card-visual .card-glow {
+  position: absolute; width: 200px; height: 200px;
+  border-radius: 50%; filter: blur(60px); opacity: 0.4;
+  transition: opacity 0.4s, transform 0.4s;
+}
+.gallery-card:hover .card-glow { opacity: 0.6; transform: scale(1.2); }
+/* Animated scanline effect */
+.gallery-card-visual .card-scanline {
+  position: absolute; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+  animation: scanline 4s ease-in-out infinite;
+  z-index: 1;
+}
+@keyframes scanline {
+  0%, 100% { top: 10%; opacity: 0; }
+  50% { top: 90%; opacity: 1; }
+}
+/* Card type labels */
+.gallery-card-visual .card-type-label {
+  position: absolute; top: 12px; right: 12px;
+  font-size: 0.6rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 2px;
+  padding: 0.25rem 0.6rem; border-radius: 4px;
+  z-index: 3;
+  backdrop-filter: blur(8px);
+}
+.gallery-card-body { padding: 1.5rem; }
+.gallery-card-body h3 { font-size: 1.1rem; color: #fff; margin-bottom: 0.4rem; }
+.gallery-card-body p { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem; line-height: 1.5; }
+.gallery-card-body .gallery-tag {
+  display: inline-block; padding: 0.25rem 0.7rem;
+  border-radius: 6px; font-size: 0.7rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 1px;
+}
+.gallery-card-body .gallery-arrow {
+  float: right; font-size: 1.1rem; color: var(--text-muted);
+  transition: transform 0.3s, color 0.3s;
+}
+.gallery-card:hover .gallery-arrow { transform: translateX(4px); color: var(--gold); }
+/* Multi-link card (div instead of a) */
+div.gallery-card { cursor: default; }
+.gallery-card-links {
+  display: flex; gap: 0.5rem; margin-bottom: 0.8rem; flex-wrap: wrap;
+}
+.gallery-card-links a {
+  display: inline-block; padding: 0.35rem 0.8rem; border-radius: 8px;
+  font-size: 0.8rem; font-weight: 600; text-decoration: none;
+  transition: all 0.3s ease; cursor: pointer;
+}
+.gallery-card-links a:hover {
+  transform: translateY(-2px); filter: brightness(1.3);
+}
+
+/* ===== SECTION HEADERS ===== */
+.section-header {
+  text-align: center; margin-bottom: 1rem;
+}
+.section-label {
+  display: inline-block; font-size: 0.75rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 3px;
+  color: var(--gold); margin-bottom: 1rem;
+  position: relative;
+}
+.section-label::before, .section-label::after {
+  content: ''; position: absolute; top: 50%;
+  width: 40px; height: 1px; background: var(--gold); opacity: 0.4;
+}
+.section-label::before { right: calc(100% + 12px); }
+.section-label::after { left: calc(100% + 12px); }
+
+.section-title {
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  font-weight: 800; color: #fff;
+  margin-bottom: 1rem;
+}
+.section-subtitle {
+  font-size: 1.05rem; color: var(--text-muted); max-width: 650px; margin: 0 auto;
+  line-height: 1.7;
+}
+
+/* ===== QUOTE SECTION ===== */
+.quote-section {
+  background: linear-gradient(135deg, var(--blue-deep), rgba(13, 27, 62, 0.8));
+  text-align: center; padding: 5rem 2rem;
+}
+.quote-block {
+  max-width: 750px; margin: 0 auto;
+  position: relative;
+}
+.quote-block::before {
+  content: '\201C'; position: absolute; top: -40px; left: -20px;
+  font-size: 8rem; color: rgba(212, 165, 55, 0.15); font-family: Georgia, serif; line-height: 1;
+}
+.quote-text {
+  font-size: clamp(1.2rem, 2.5vw, 1.6rem);
+  font-style: italic; color: #fff;
+  line-height: 1.8; margin-bottom: 1.5rem;
+}
+.quote-attr {
+  font-size: 0.9rem; color: var(--gold);
+}
+
+/* ===== FOOTER ===== */
+footer {
+  background: var(--dark);
+  border-top: 1px solid rgba(255,255,255,0.06);
+  padding: 3rem 2rem; text-align: center;
+}
+footer p { color: var(--text-muted); font-size: 0.85rem; }
+footer a { color: var(--gold); text-decoration: none; }
+footer a:hover { text-decoration: underline; }
+
+/* ===== ANIMATE-ON-SCROLL ===== */
+.fade-up {
+  opacity: 0; transform: translateY(30px);
+  transition: all 0.7s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+.fade-up.visible { opacity: 1; transform: translateY(0); }
+.fade-up-delay-1 { transition-delay: 0.1s; }
+.fade-up-delay-2 { transition-delay: 0.2s; }
+.fade-up-delay-3 { transition-delay: 0.3s; }
+.fade-up-delay-4 { transition-delay: 0.4s; }
+.fade-up-delay-5 { transition-delay: 0.5s; }
+.fade-up-delay-6 { transition-delay: 0.6s; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+  .timeline::before { left: 1.5rem; }
+  .timeline-item:nth-child(odd),
+  .timeline-item:nth-child(even) {
+    flex-direction: row; padding-left: 3.5rem; padding-right: 0;
+  }
+  .timeline-dot { left: 1.5rem; }
+  .ensemble-diagram { width: 340px; height: 340px; }
+  .ensemble-node { width: 78px; height: 78px; font-size: 0.55rem; }
+  .ensemble-center { width: 90px; height: 90px; font-size: 0.7rem; }
+  .ensemble-node .step-num, .ensemble-node .step-num-coda { width: 18px; height: 18px; font-size: 0.5rem; }
+  .ensemble-center { width: 100px; height: 100px; font-size: 0.7rem; }
+  .philosophy-grid { grid-template-columns: 1fr; }
+  .gallery-grid { grid-template-columns: 1fr; }
+}
+
+/* ===== COUNTER ANIMATION ===== */
+.stat-row {
+  display: flex; justify-content: center; gap: 3rem; flex-wrap: wrap;
+  margin: 3rem 0;
+}
+.stat-item { text-align: center; }
+.stat-number {
+  font-size: 2.5rem; font-weight: 800;
+  background: linear-gradient(135deg, var(--gold), var(--cyan));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.stat-label { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 0.25rem; }
+
+/* ===== TOOLTIP ===== */
+.tooltip-container { position: relative; }
+.tooltip-content {
+  position: absolute; bottom: calc(100% + 12px); left: 50%; transform: translateX(-50%);
+  background: var(--dark-card); border: 1px solid rgba(212, 165, 55, 0.3);
+  border-radius: 12px; padding: 1rem 1.2rem;
+  width: 250px; font-size: 0.8rem; color: var(--text);
+  opacity: 0; pointer-events: none;
+  transition: all 0.3s ease;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  z-index: 100;
+}
+.ensemble-node:hover .tooltip-content {
+  opacity: 1; pointer-events: auto;
+}
+
+/* ===== KEY INSIGHT CALLOUT ===== */
+.insight-callout {
+  background: linear-gradient(135deg, rgba(212, 165, 55, 0.08), rgba(34, 211, 238, 0.05));
+  border-left: 4px solid var(--gold);
+  border-radius: 0 12px 12px 0;
+  padding: 1.5rem 2rem;
+  margin: 2rem 0;
+  font-size: 0.95rem;
+}
+.insight-callout strong { color: var(--gold); }
+</style>
+</head>
+<body>
+
+<!-- ===== NAVIGATION ===== -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <div class="nav-logo">寒戰 ENSEMBLE</div>
+    <ul class="nav-links">
+      <li><a href="#outputs">Outputs</a></li>
+      <li><a href="#philosophy">Philosophy</a></li>
+      <li><a href="#ensemble">The Ensemble</a></li>
+      <li><a href="#journey">The Journey</a></li>
+      <li><a href="#coda">Coda</a></li>
+    </ul>
+  </div>
+</nav>
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- ===== HERO ===== -->
+<section class="hero" id="hero">
+  <div class="hero-bg"></div>
+  <div class="particles" id="particles"></div>
+  <div class="hero-content">
+    <div class="hero-badge">A Case Study in Human + AI Creation</div>
+    <h1>
+      <span class="line1">Assembling the</span>
+      <span class="line2">Ensemble</span>
+    </h1>
+    <div class="hero-chinese">寒 戰 &nbsp; · &nbsp; C O L D &nbsp; W A R</div>
+    <p class="hero-subtitle">
+      How one person used <em>imagination</em>, <em>domain expertise</em>, and <em>taste</em>
+      to orchestrate six AI platforms into a rich multimedia exploration
+      of Hong Kong cinema's greatest political thriller.
+    </p>
+    <div class="stat-row">
+      <div class="stat-item"><div class="stat-number" data-target="6">0</div><div class="stat-label">AI Platforms</div></div>
+      <div class="stat-item"><div class="stat-number" data-target="8">0</div><div class="stat-label">Outputs Created</div></div>
+      <div class="stat-item"><div class="stat-number" data-target="3">0</div><div class="stat-label">Languages</div></div>
+      <div class="stat-item"><div class="stat-number" data-target="1">0</div><div class="stat-label">Vision</div></div>
+    </div>
+  </div>
+  <div class="scroll-indicator">
+    <span>Scroll to explore</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+
+<!-- ===== OUTPUTS GALLERY (moved upfront) ===== -->
+<section class="gallery-section" id="outputs">
+  <div class="section-inner">
+    <div class="section-header fade-up">
+      <div class="section-label">The Outputs</div>
+      <h2 class="section-title">Everything Created</h2>
+      <p class="section-subtitle">
+        Eight creations, six AI platforms, three languages, one vision. Click any card to explore.
+      </p>
+    </div>
+
+    <div class="gallery-grid">
+
+      <!-- 1. Source Video (Step 1) -->
+      <a href="https://www.youtube.com/watch?v=RDP2GxP1K4E" target="_blank" class="gallery-card fade-up">
+        <div class="gallery-card-visual" style="background: linear-gradient(135deg, #1a0000, #2a0505, #330000);">
+          <div class="card-glow" style="background: #ff0000; top: 20%; left: 30%;"></div>
+          <svg class="card-pattern" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+            <defs><pattern id="filmstrip" x="0" y="0" width="30" height="200" patternUnits="userSpaceOnUse">
+              <rect x="2" y="5" width="8" height="12" rx="1" fill="white"/>
+              <rect x="2" y="25" width="8" height="12" rx="1" fill="white"/>
+              <rect x="2" y="45" width="8" height="12" rx="1" fill="white"/>
+              <rect x="2" y="65" width="8" height="12" rx="1" fill="white"/>
+              <rect x="2" y="85" width="8" height="12" rx="1" fill="white"/>
+              <rect x="20" y="5" width="8" height="12" rx="1" fill="white"/>
+              <rect x="20" y="25" width="8" height="12" rx="1" fill="white"/>
+              <rect x="20" y="45" width="8" height="12" rx="1" fill="white"/>
+              <rect x="20" y="65" width="8" height="12" rx="1" fill="white"/>
+              <rect x="20" y="85" width="8" height="12" rx="1" fill="white"/>
+            </pattern></defs>
+            <rect width="300" height="200" fill="url(#filmstrip)"/>
+          </svg>
+          <div class="card-scanline"></div>
+          <div class="card-icon" style="color: #ff4444;">
+            <div style="font-size: 2.8rem;">▶</div>
+            <div style="font-size: 0.7rem; letter-spacing: 3px; margin-top: 4px; font-weight: 400;">1841 — 2017</div>
+          </div>
+          <span class="card-type-label" style="background: rgba(255,0,0,0.2); color: #ff6666; border: 1px solid rgba(255,0,0,0.3);">STEP 1 · VIDEO</span>
+        </div>
+        <div class="gallery-card-body">
+          <h3>Source Video <span class="gallery-arrow">→</span></h3>
+          <p>18-minute chronological analysis of the entire Cold War universe</p>
+          <span class="gallery-tag" style="background: rgba(255,0,0,0.12); color: var(--youtube-color);">YouTube</span>
+        </div>
+      </a>
+
+      <!-- 2. Gemini Timeline (Step 2) -->
+      <a href="https://gemini.google.com/share/c358f36945f3" target="_blank" class="gallery-card fade-up fade-up-delay-1">
+        <div class="gallery-card-visual" style="background: linear-gradient(135deg, #0a1a3d, #132d5e, #1a3a6a);">
+          <div class="card-glow" style="background: #4285f4; top: 30%; left: 50%;"></div>
+          <svg class="card-pattern" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+            <line x1="50" y1="100" x2="250" y2="100" stroke="white" stroke-width="2"/>
+            <circle cx="80" cy="100" r="6" fill="white"/><circle cx="130" cy="100" r="6" fill="white"/>
+            <circle cx="180" cy="100" r="6" fill="white"/><circle cx="230" cy="100" r="6" fill="white"/>
+            <line x1="80" y1="100" x2="80" y2="60" stroke="white" stroke-width="1" stroke-dasharray="3"/>
+            <line x1="130" y1="100" x2="130" y2="140" stroke="white" stroke-width="1" stroke-dasharray="3"/>
+            <line x1="180" y1="100" x2="180" y2="55" stroke="white" stroke-width="1" stroke-dasharray="3"/>
+            <line x1="230" y1="100" x2="230" y2="145" stroke="white" stroke-width="1" stroke-dasharray="3"/>
+            <rect x="60" y="40" width="40" height="16" rx="3" fill="white" opacity="0.5"/>
+            <rect x="110" y="145" width="40" height="16" rx="3" fill="white" opacity="0.5"/>
+            <rect x="160" y="35" width="40" height="16" rx="3" fill="white" opacity="0.5"/>
+            <rect x="210" y="150" width="40" height="16" rx="3" fill="white" opacity="0.5"/>
+          </svg>
+          <div class="card-scanline"></div>
+          <div class="card-icon" style="color: #6ba3f7;">
+            <div style="font-size: 1rem; letter-spacing: 4px; font-weight: 300;">INTERACTIVE</div>
+            <div style="font-size: 1.8rem; margin-top: 2px;">TIMELINE</div>
+          </div>
+          <span class="card-type-label" style="background: rgba(66,133,244,0.2); color: #82b1f8; border: 1px solid rgba(66,133,244,0.3);">STEP 2 · WEB</span>
+        </div>
+        <div class="gallery-card-body">
+          <h3>Gemini Interactive Timeline <span class="gallery-arrow">→</span></h3>
+          <p>Interactive webpage with characters, events, and full chronology</p>
+          <span class="gallery-tag" style="background: rgba(66,133,244,0.12); color: var(--gemini-color);">Gemini</span>
+        </div>
+      </a>
+
+      <!-- 3. NotebookLM Infographics (Step 3) — multi-link with caveats -->
+      <div class="gallery-card fade-up fade-up-delay-2">
+        <div class="gallery-card-visual" style="background: linear-gradient(135deg, #200808, #3a1111, #4a1a1a);">
+          <div class="card-glow" style="background: #ea4335; top: 40%; left: 60%;"></div>
+          <svg class="card-pattern" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+            <rect x="80" y="40" width="140" height="120" rx="6" fill="none" stroke="white" stroke-width="1.5"/>
+            <line x1="80" y1="70" x2="220" y2="70" stroke="white" stroke-width="1"/>
+            <rect x="95" y="80" width="50" height="30" rx="3" fill="white" opacity="0.15"/>
+            <rect x="155" y="80" width="50" height="30" rx="3" fill="white" opacity="0.1"/>
+            <rect x="95" y="120" width="110" height="8" rx="2" fill="white" opacity="0.2"/>
+            <rect x="95" y="135" width="80" height="8" rx="2" fill="white" opacity="0.15"/>
+            <rect x="95" y="50" width="60" height="10" rx="2" fill="white" opacity="0.3"/>
+          </svg>
+          <div class="card-scanline" style="animation-delay: -0.5s;"></div>
+          <div class="card-icon" style="color: #f87171;">
+            <div style="font-size: 0.65rem; letter-spacing: 4px; font-weight: 300;">QUICK</div>
+            <div style="font-size: 1.6rem; margin-top: 2px;">INFOGRAPHICS</div>
+            <div style="font-size: 0.7rem; letter-spacing: 2px; margin-top: 4px; opacity: 0.7;">STD + DETAILED</div>
+          </div>
+          <span class="card-type-label" style="background: rgba(234,67,53,0.2); color: #f58a84; border: 1px solid rgba(234,67,53,0.3);">STEP 3 · IMAGE</span>
+        </div>
+        <div class="gallery-card-body">
+          <h3>NotebookLM Infographics</h3>
+          <p>Quick explorations — the standard version was clean but too brief; the detailed version was richer but introduced spelling errors. Useful for rapid iteration, not the final product.</p>
+          <div class="gallery-card-links">
+            <a href="https://notebooklm.google.com/notebook/537c870a-3838-4485-8df5-137c217148c1" target="_blank" style="background: rgba(234,67,53,0.15); color: #f58a84; border: 1px solid rgba(234,67,53,0.3);">Notebook</a>
+            <a href="https://notebooklm.google.com/notebook/537c870a-3838-4485-8df5-137c217148c1/artifact/80ae2dc1-242e-4e54-8592-075fd3ad4851" target="_blank" style="background: rgba(234,67,53,0.15); color: #f58a84; border: 1px solid rgba(234,67,53,0.3);">Standard</a>
+            <a href="https://notebooklm.google.com/notebook/537c870a-3838-4485-8df5-137c217148c1/artifact/76a14814-476c-40d7-8523-eda74c6fb9b9" target="_blank" style="background: rgba(234,67,53,0.15); color: #f58a84; border: 1px solid rgba(234,67,53,0.3);">Detailed</a>
+          </div>
+          <span class="gallery-tag" style="background: rgba(234,67,53,0.12); color: var(--notebooklm-color);">NotebookLM</span>
+        </div>
+      </div>
+
+      <!-- 4. Trilingual Infographics (Step 4) — three separate links -->
+      <div class="gallery-card fade-up fade-up-delay-3">
+        <div class="gallery-card-visual" style="background: linear-gradient(135deg, #071f15, #0d3323, #134e33);">
+          <div class="card-glow" style="background: #10a37f; top: 40%; left: 40%;"></div>
+          <svg class="card-pattern" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+            <rect x="30" y="20" width="70" height="160" rx="4" fill="none" stroke="white" stroke-width="1"/>
+            <rect x="115" y="20" width="70" height="160" rx="4" fill="none" stroke="white" stroke-width="1"/>
+            <rect x="200" y="20" width="70" height="160" rx="4" fill="none" stroke="white" stroke-width="1"/>
+            <text x="65" y="110" text-anchor="middle" fill="white" font-size="11" font-weight="700">EN</text>
+            <text x="150" y="110" text-anchor="middle" fill="white" font-size="11" font-weight="700">中</text>
+            <text x="235" y="110" text-anchor="middle" fill="white" font-size="11" font-weight="700">粵</text>
+          </svg>
+          <div class="card-scanline" style="animation-delay: -1s;"></div>
+          <div class="card-icon" style="color: #34d399;">
+            <div style="font-size: 0.65rem; letter-spacing: 4px; font-weight: 300;">CHARACTER &amp; TIMELINE</div>
+            <div style="font-size: 1.6rem; margin-top: 4px;">INFOGRAPHICS</div>
+            <div style="font-size: 0.7rem; letter-spacing: 2px; margin-top: 4px; opacity: 0.7;">EN · 中文 · 粵語</div>
+          </div>
+          <span class="card-type-label" style="background: rgba(16,163,127,0.2); color: #5ee8c0; border: 1px solid rgba(16,163,127,0.3);">STEP 4 · IMAGE</span>
+        </div>
+        <div class="gallery-card-body">
+          <h3>Trilingual Infographics</h3>
+          <p>Detailed character &amp; timeline infographics in three languages</p>
+          <div class="gallery-card-links">
+            <a href="https://drive.google.com/file/d/10FYFePaG7Hvy5LDbr1q2d1VDUfVIf84q/view" target="_blank" style="background: rgba(16,163,127,0.15); color: #5ee8c0; border: 1px solid rgba(16,163,127,0.3);">English</a>
+            <a href="https://drive.google.com/file/d/182ynKTAO-IXe0Llt-Pzckge8IwCl2B5K/view" target="_blank" style="background: rgba(16,163,127,0.15); color: #5ee8c0; border: 1px solid rgba(16,163,127,0.3);">中文</a>
+            <a href="https://drive.google.com/file/d/1IfjXAYalelZSD3qKRhPSNp-jJPBLl6N8/view" target="_blank" style="background: rgba(16,163,127,0.15); color: #5ee8c0; border: 1px solid rgba(16,163,127,0.3);">粵語</a>
+          </div>
+          <span class="gallery-tag" style="background: rgba(16,163,127,0.12); color: var(--chatgpt-color);">ChatGPT</span>
+        </div>
+      </div>
+
+      <!-- 5. ChatGPT Interactive Page (Step 5) -->
+      <a href="https://kr48vr.github.io/ColdWar_ChatGPT/" target="_blank" class="gallery-card fade-up fade-up-delay-4">
+        <div class="gallery-card-visual" style="background: linear-gradient(135deg, #051a12, #0d3323, #0a2e1f);">
+          <div class="card-glow" style="background: #10a37f; top: 50%; left: 30%;"></div>
+          <svg class="card-pattern" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+            <rect x="40" y="30" width="220" height="140" rx="8" fill="none" stroke="white" stroke-width="1.5"/>
+            <line x1="40" y1="60" x2="260" y2="60" stroke="white" stroke-width="1"/>
+            <circle cx="58" cy="45" r="5" fill="white" opacity="0.5"/>
+            <circle cx="75" cy="45" r="5" fill="white" opacity="0.3"/>
+            <circle cx="92" cy="45" r="5" fill="white" opacity="0.2"/>
+            <rect x="55" y="75" width="80" height="8" rx="2" fill="white" opacity="0.3"/>
+            <rect x="55" y="92" width="60" height="8" rx="2" fill="white" opacity="0.2"/>
+            <rect x="55" y="109" width="90" height="8" rx="2" fill="white" opacity="0.3"/>
+            <rect x="55" y="126" width="50" height="8" rx="2" fill="white" opacity="0.2"/>
+            <rect x="165" y="75" width="80" height="80" rx="6" fill="white" opacity="0.08"/>
+          </svg>
+          <div class="card-scanline" style="animation-delay: -3s;"></div>
+          <div class="card-icon" style="color: #34d399;">
+            <div style="font-size: 0.65rem; letter-spacing: 4px; font-weight: 300;">ALTERNATIVE</div>
+            <div style="font-size: 1.6rem; margin-top: 2px;">WEB APP</div>
+          </div>
+          <span class="card-type-label" style="background: rgba(16,163,127,0.2); color: #5ee8c0; border: 1px solid rgba(16,163,127,0.3);">STEP 5 · WEB</span>
+        </div>
+        <div class="gallery-card-body">
+          <h3>ChatGPT Interactive Page <span class="gallery-arrow">→</span></h3>
+          <p>Alternative interactive webpage with a different design approach</p>
+          <span class="gallery-tag" style="background: rgba(16,163,127,0.12); color: var(--chatgpt-color);">ChatGPT</span>
+        </div>
+      </a>
+
+      <!-- 6. Claude Read-Aloud (Step 6) -->
+      <a href="https://kr48vr.github.io/ColdWar_Claude/" target="_blank" class="gallery-card fade-up fade-up-delay-5">
+        <div class="gallery-card-visual" style="background: linear-gradient(135deg, #1a0f00, #2d1a04, #3d2800);">
+          <div class="card-glow" style="background: #d97706; top: 30%; left: 60%;"></div>
+          <svg class="card-pattern" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+            <g opacity="0.6">
+              <rect x="60" y="80" width="4" height="40" rx="2" fill="white"><animate attributeName="height" values="40;20;60;30;50;40" dur="2s" repeatCount="indefinite"/><animate attributeName="y" values="80;90;70;85;75;80" dur="2s" repeatCount="indefinite"/></rect>
+              <rect x="75" y="70" width="4" height="60" rx="2" fill="white"><animate attributeName="height" values="60;30;50;20;40;60" dur="1.8s" repeatCount="indefinite"/><animate attributeName="y" values="70;85;75;90;80;70" dur="1.8s" repeatCount="indefinite"/></rect>
+              <rect x="90" y="85" width="4" height="30" rx="2" fill="white"><animate attributeName="height" values="30;50;20;60;40;30" dur="2.2s" repeatCount="indefinite"/><animate attributeName="y" values="85;75;90;70;80;85" dur="2.2s" repeatCount="indefinite"/></rect>
+              <rect x="105" y="75" width="4" height="50" rx="2" fill="white"><animate attributeName="height" values="50;20;40;60;30;50" dur="1.6s" repeatCount="indefinite"/><animate attributeName="y" values="75;90;80;70;85;75" dur="1.6s" repeatCount="indefinite"/></rect>
+              <rect x="195" y="80" width="4" height="40" rx="2" fill="white"><animate attributeName="height" values="40;60;20;50;30;40" dur="2.1s" repeatCount="indefinite"/><animate attributeName="y" values="80;70;90;75;85;80" dur="2.1s" repeatCount="indefinite"/></rect>
+              <rect x="210" y="70" width="4" height="60" rx="2" fill="white"><animate attributeName="height" values="60;30;40;20;50;60" dur="1.7s" repeatCount="indefinite"/><animate attributeName="y" values="70;85;80;90;75;70" dur="1.7s" repeatCount="indefinite"/></rect>
+              <rect x="225" y="85" width="4" height="30" rx="2" fill="white"><animate attributeName="height" values="30;50;60;40;20;30" dur="2.3s" repeatCount="indefinite"/><animate attributeName="y" values="85;75;70;80;90;85" dur="2.3s" repeatCount="indefinite"/></rect>
+              <rect x="240" y="75" width="4" height="50" rx="2" fill="white"><animate attributeName="height" values="50;30;40;60;20;50" dur="1.9s" repeatCount="indefinite"/><animate attributeName="y" values="75;85;80;70;90;75" dur="1.9s" repeatCount="indefinite"/></rect>
+            </g>
+            <circle cx="150" cy="100" r="20" fill="none" stroke="white" stroke-width="2"/>
+            <polygon points="145,90 145,110 162,100" fill="white"/>
+          </svg>
+          <div class="card-scanline" style="animation-delay: -2s;"></div>
+          <div class="card-icon" style="color: #fbbf24;">
+            <div style="font-size: 0.65rem; letter-spacing: 4px; font-weight: 300;">NARRATED</div>
+            <div style="font-size: 1.6rem; margin-top: 2px;">READ ALOUD</div>
+            <div style="font-size: 0.7rem; letter-spacing: 2px; margin-top: 4px; opacity: 0.7;">CHRONOLOGY</div>
+          </div>
+          <span class="card-type-label" style="background: rgba(217,119,6,0.2); color: #fbbf24; border: 1px solid rgba(217,119,6,0.3);">STEP 6 · WEB + AUDIO</span>
+        </div>
+        <div class="gallery-card-body">
+          <h3>Claude Read-Aloud Timeline <span class="gallery-arrow">→</span></h3>
+          <p>Enhanced interactive webpage with audio narration — built on Gemini's foundation</p>
+          <span class="gallery-tag" style="background: rgba(217,119,6,0.12); color: var(--claude-color);">Claude</span>
+        </div>
+      </a>
+
+      <!-- 7. Codex Interactive Page (Step 7) -->
+      <a href="https://kr48vr.github.io/ColdWar-Codex-/" target="_blank" class="gallery-card fade-up">
+        <div class="gallery-card-visual" style="background: linear-gradient(135deg, #1a0a2e, #2d1654, #3d1f6d);">
+          <div class="card-glow" style="background: #8b5cf6; top: 35%; left: 45%;"></div>
+          <svg class="card-pattern" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+            <g opacity="0.6">
+              <rect x="55" y="80" width="4" height="40" rx="2" fill="white"><animate attributeName="height" values="40;25;55;35;45;40" dur="2.2s" repeatCount="indefinite"/><animate attributeName="y" values="80;88;73;83;78;80" dur="2.2s" repeatCount="indefinite"/></rect>
+              <rect x="68" y="72" width="4" height="56" rx="2" fill="white"><animate attributeName="height" values="56;28;48;20;42;56" dur="1.9s" repeatCount="indefinite"/><animate attributeName="y" values="72;86;76;90;79;72" dur="1.9s" repeatCount="indefinite"/></rect>
+              <rect x="81" y="84" width="4" height="32" rx="2" fill="white"><animate attributeName="height" values="32;52;22;58;38;32" dur="2.4s" repeatCount="indefinite"/><animate attributeName="y" values="84;74;89;71;81;84" dur="2.4s" repeatCount="indefinite"/></rect>
+              <rect x="94" y="76" width="4" height="48" rx="2" fill="white"><animate attributeName="height" values="48;22;38;58;28;48" dur="1.7s" repeatCount="indefinite"/><animate attributeName="y" values="76;89;81;71;86;76" dur="1.7s" repeatCount="indefinite"/></rect>
+            </g>
+            <g opacity="0.6">
+              <rect x="202" y="80" width="4" height="40" rx="2" fill="white"><animate attributeName="height" values="40;55;22;48;32;40" dur="2.0s" repeatCount="indefinite"/><animate attributeName="y" values="80;73;89;76;84;80" dur="2.0s" repeatCount="indefinite"/></rect>
+              <rect x="215" y="72" width="4" height="56" rx="2" fill="white"><animate attributeName="height" values="56;32;44;22;50;56" dur="1.8s" repeatCount="indefinite"/><animate attributeName="y" values="72;84;78;89;75;72" dur="1.8s" repeatCount="indefinite"/></rect>
+              <rect x="228" y="84" width="4" height="32" rx="2" fill="white"><animate attributeName="height" values="32;48;56;38;24;32" dur="2.1s" repeatCount="indefinite"/><animate attributeName="y" values="84;76;72;81;88;84" dur="2.1s" repeatCount="indefinite"/></rect>
+              <rect x="241" y="76" width="4" height="48" rx="2" fill="white"><animate attributeName="height" values="48;28;42;56;24;48" dur="2.3s" repeatCount="indefinite"/><animate attributeName="y" values="76;86;79;72;88;76" dur="2.3s" repeatCount="indefinite"/></rect>
+            </g>
+            <!-- Voice selector icon -->
+            <circle cx="150" cy="90" r="18" fill="none" stroke="white" stroke-width="1.5"/>
+            <polygon points="145,82 145,98 158,90" fill="white"/>
+            <rect x="130" y="115" width="40" height="12" rx="6" fill="white" opacity="0.25"/>
+            <rect x="135" y="132" width="30" height="8" rx="4" fill="white" opacity="0.15"/>
+          </svg>
+          <div class="card-scanline" style="animation-delay: -1.5s;"></div>
+          <div class="card-icon" style="color: #a78bfa;">
+            <div style="font-size: 0.65rem; letter-spacing: 4px; font-weight: 300;">MULTI-VOICE</div>
+            <div style="font-size: 1.6rem; margin-top: 2px;">READ ALOUD</div>
+            <div style="font-size: 0.7rem; letter-spacing: 2px; margin-top: 4px; opacity: 0.7;">VOICE SELECTION</div>
+          </div>
+          <span class="card-type-label" style="background: rgba(139,92,246,0.2); color: #a78bfa; border: 1px solid rgba(139,92,246,0.3);">STEP 7 · WEB + AUDIO</span>
+        </div>
+        <div class="gallery-card-body">
+          <h3>Codex Interactive Page <span class="gallery-arrow">→</span></h3>
+          <p>Interactive webpage with floating read-aloud and multiple voice options</p>
+          <span class="gallery-tag" style="background: rgba(139,92,246,0.12); color: var(--codex-color);">Codex</span>
+        </div>
+      </a>
+
+      <!-- 8. The Gathering Storm (Coda) -->
+      <a href="https://www.youtube.com/watch?v=A0n1RaS4FDA" target="_blank" class="gallery-card fade-up">
+        <div class="gallery-card-visual" style="background: linear-gradient(135deg, #0d0d0d, #1a1a1a, #0a0a16);">
+          <div class="card-glow" style="background: #ff0000; top: 50%; left: 50%;"></div>
+          <svg class="card-pattern" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+            <defs><pattern id="filmstrip2" x="0" y="0" width="30" height="200" patternUnits="userSpaceOnUse">
+              <rect x="2" y="5" width="8" height="12" rx="1" fill="white"/>
+              <rect x="2" y="25" width="8" height="12" rx="1" fill="white"/>
+              <rect x="2" y="45" width="8" height="12" rx="1" fill="white"/>
+              <rect x="2" y="65" width="8" height="12" rx="1" fill="white"/>
+              <rect x="2" y="85" width="8" height="12" rx="1" fill="white"/>
+              <rect x="20" y="5" width="8" height="12" rx="1" fill="white"/>
+              <rect x="20" y="25" width="8" height="12" rx="1" fill="white"/>
+              <rect x="20" y="45" width="8" height="12" rx="1" fill="white"/>
+              <rect x="20" y="65" width="8" height="12" rx="1" fill="white"/>
+              <rect x="20" y="85" width="8" height="12" rx="1" fill="white"/>
+            </pattern></defs>
+            <rect width="300" height="200" fill="url(#filmstrip2)"/>
+            <!-- Two figures facing each other -->
+            <circle cx="120" cy="85" r="10" fill="none" stroke="white" stroke-width="1.5" opacity="0.6"/>
+            <line x1="120" y1="95" x2="120" y2="130" stroke="white" stroke-width="1.5" opacity="0.6"/>
+            <circle cx="180" cy="85" r="10" fill="none" stroke="white" stroke-width="1.5" opacity="0.6"/>
+            <line x1="180" y1="95" x2="180" y2="130" stroke="white" stroke-width="1.5" opacity="0.6"/>
+          </svg>
+          <div class="card-scanline" style="animation-delay: -4s;"></div>
+          <div class="card-icon" style="color: #ff6666;">
+            <div style="font-size: 0.65rem; letter-spacing: 4px; font-weight: 300;">THE ENDING SCENE</div>
+            <div style="font-size: 1.4rem; margin-top: 4px;">GATHERING</div>
+            <div style="font-size: 1.4rem; margin-top: -2px;">STORM</div>
+          </div>
+          <span class="card-type-label" style="background: rgba(255,0,0,0.2); color: #ff6666; border: 1px solid rgba(255,0,0,0.3);">CODA · VIDEO</span>
+        </div>
+        <div class="gallery-card-body">
+          <h3>The Gathering Storm <span class="gallery-arrow">→</span></h3>
+          <p>The iconic ending — two adversaries discuss Churchill, mutual respect forged in conflict</p>
+          <span class="gallery-tag" style="background: rgba(255,0,0,0.12); color: var(--youtube-color);">YouTube</span>
+        </div>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===== PHILOSOPHY ===== -->
+<section class="philosophy" id="philosophy">
+  <div class="section-inner">
+    <div class="section-header fade-up">
+      <div class="section-label">The Philosophy</div>
+      <h2 class="section-title">Working with AI Is a Creative Act</h2>
+      <p class="section-subtitle">
+        AI doesn't replace creativity — it amplifies it. The real skill lies in knowing which tool to reach for,
+        when to iterate, and how to weave outputs together into something greater than any single platform could produce.
+      </p>
+    </div>
+
+    <div class="philosophy-grid">
+      <div class="philosophy-card fade-up fade-up-delay-1" style="--card-accent: #f59e0b;">
+        <div class="icon">💡</div>
+        <h3>Imagination</h3>
+        <p>Seeing possibilities that don't exist yet. The idea to transform a YouTube video analysis into multilingual infographics, interactive timelines, and read-aloud experiences started with a vision.</p>
+      </div>
+      <div class="philosophy-card fade-up fade-up-delay-2" style="--card-accent: #3b82f6;">
+        <div class="icon">🎯</div>
+        <h3>Agency</h3>
+        <p>Directing the process with intent. Choosing what to create, which AI to use for each task, and when to pivot — the human stays in the driver's seat throughout.</p>
+      </div>
+      <div class="philosophy-card fade-up fade-up-delay-3" style="--card-accent: #8b5cf6;">
+        <div class="icon">🎨</div>
+        <h3>Creativity</h3>
+        <p>Remixing outputs, combining perspectives, and finding novel ways to present a story. Each AI brought a different angle; creativity is knowing how to compose them.</p>
+      </div>
+      <div class="philosophy-card fade-up fade-up-delay-4" style="--card-accent: #ef4444;">
+        <div class="icon">🧠</div>
+        <h3>Domain Expertise</h3>
+        <p>Deep knowledge of Hong Kong cinema, the Cold War films, and the political intrigue they portray. Without this, no AI prompt would know what to ask for.</p>
+      </div>
+      <div class="philosophy-card fade-up fade-up-delay-5" style="--card-accent: #22d3ee;">
+        <div class="icon">🔄</div>
+        <h3>Iteration</h3>
+        <p>First drafts are starting points. The infographic had spelling errors. The webpage needed read-aloud. Each round of feedback and refinement made the output better.</p>
+      </div>
+      <div class="philosophy-card fade-up fade-up-delay-6" style="--card-accent: #10b981;">
+        <div class="icon">✨</div>
+        <h3>Taste</h3>
+        <p>Knowing what "good" looks like. Recognizing that NotebookLM's standard infographic was too brief, that Gemini's webpage needed audio, that ChatGPT could add multilingual depth.</p>
+      </div>
+    </div>
+
+    <div class="insight-callout fade-up" style="margin-top: 3rem;">
+      <strong>The Ensemble Method:</strong> No single AI platform can do everything well. The skill is in recognizing each platform's strengths, using the right tool for each job, and pulling the outputs together into a unified whole. I call this <strong>assembling an ensemble</strong>.
+    </div>
+  </div>
+</section>
+
+<!-- ===== ENSEMBLE DIAGRAM ===== -->
+<section class="ensemble-section" id="ensemble">
+  <div class="section-inner">
+    <div class="section-header fade-up">
+      <div class="section-label">The Ensemble</div>
+      <h2 class="section-title">Six Platforms, One Vision</h2>
+      <p class="section-subtitle">
+        Each AI platform brought a unique capability. The human orchestrates them — like a conductor leading an ensemble.
+      </p>
+    </div>
+
+    <div class="ensemble-diagram fade-up" id="ensembleDiagram">
+      <svg class="ensemble-lines" id="ensembleLines" viewBox="0 0 520 520" fill="none" preserveAspectRatio="xMidYMid meet">
+        <!-- Lines drawn by JS -->
+      </svg>
+
+      <div class="ensemble-center">
+        🎬<br>YOU<br><small>The Conductor</small>
+      </div>
+
+      <!-- Nodes in timeline order — JS places them in a circle -->
+      <div class="ensemble-node node-youtube node-start-end tooltip-container" data-step="1">
+        <span class="step-num">1</span>
+        <span class="step-num-coda">★</span>
+        ▶️<br>YouTube
+        <small>Start &amp; Finish</small>
+        <div class="tooltip-content">
+          <strong>YouTube</strong> — Where it begins and ends. The source: an 18-minute chronological analysis. The coda: the iconic Gathering Storm ending scene. The journey comes full circle.
+        </div>
+      </div>
+
+      <div class="ensemble-node node-gemini tooltip-container" data-step="2">
+        <span class="step-num">2</span>
+        ✦ Gemini
+        <small>Timeline + Subtitles</small>
+        <div class="tooltip-content">
+          <strong>Google Gemini</strong> — Created an interactive timeline/character webpage directly from the video. Also uniquely transcribed subtitles from a video without built-in transcripts.
+        </div>
+      </div>
+
+      <div class="ensemble-node node-notebooklm tooltip-container" data-step="3">
+        <span class="step-num">3</span>
+        ◈ NotebookLM
+        <small>Quick Infographics</small>
+        <div class="tooltip-content">
+          <strong>Google NotebookLM</strong> — Rapid infographic generation. Standard was clean but brief; detailed was richer but had spelling errors.
+        </div>
+      </div>
+
+      <div class="ensemble-node node-chatgpt tooltip-container" data-step="4">
+        <span class="step-num">4</span>
+        ◆ ChatGPT
+        <small>Infographics + Web</small>
+        <div class="tooltip-content">
+          <strong>ChatGPT</strong> — Trilingual infographics (English, Chinese, Cantonese) and an alternative interactive webpage.
+        </div>
+      </div>
+
+      <div class="ensemble-node node-claude tooltip-container" data-step="5">
+        <span class="step-num">5</span>
+        ⬡ Claude
+        <small>Read Aloud + This</small>
+        <div class="tooltip-content">
+          <strong>Claude</strong> — Enhanced Gemini's page with read-aloud. Also built this showcase website.
+        </div>
+      </div>
+
+      <div class="ensemble-node node-codex tooltip-container" data-step="6">
+        <span class="step-num">6</span>
+        ⬢ Codex
+        <small>Multi-Voice Audio</small>
+        <div class="tooltip-content">
+          <strong>Codex</strong> — Floating read-aloud with multiple voice options for the chronological narration.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TIMELINE / JOURNEY ===== -->
+<section class="timeline-section" id="journey">
+  <div class="section-inner">
+    <div class="section-header fade-up">
+      <div class="section-label">The Journey</div>
+      <h2 class="section-title">Step by Step</h2>
+      <p class="section-subtitle">
+        Every creation began with a choice: which AI, which angle, which format.
+        Follow the process from raw source to polished ensemble.
+      </p>
+    </div>
+
+    <div class="timeline">
+
+      <!-- STEP 1: YouTube -->
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <div class="timeline-step step-youtube">▶ Step 1 · YouTube</div>
+          <h3>Watch &amp; Verify the Source</h3>
+          <p>
+            It started with a superb 18-minute video analysis: 《寒戰》系列編年史 1841~2017 — a chronological deep-dive into the Cold War universe. I watched it, fact-checked key plot points against movie details, and decided: this story deserves a richer, more interactive treatment.
+          </p>
+          <div class="timeline-links">
+            <a href="https://www.youtube.com/watch?v=RDP2GxP1K4E" target="_blank" class="timeline-link link-youtube">▶ Watch the Video</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2a: Gemini Interactive -->
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <div class="timeline-step step-gemini">✦ Step 2a · Gemini</div>
+          <h3>Interactive Timeline &amp; Characters</h3>
+          <p>
+            Fed the video to Gemini and asked it to create an interactive webpage showing timelines, characters, and events. Gemini's strength: it can watch a video and understand it directly, producing a well-structured interactive page in one shot.
+          </p>
+          <div class="timeline-links">
+            <a href="https://gemini.google.com/share/7906f2b5ec7e" target="_blank" class="timeline-link link-gemini">✦ Process</a>
+            <a href="https://gemini.google.com/share/c358f36945f3" target="_blank" class="timeline-link link-gemini">✦ Interactive Webpage</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2b: Gemini Subtitles -->
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <div class="timeline-step step-gemini">✦ Step 2b · Gemini</div>
+          <h3>Subtitle Transcription</h3>
+          <p>
+            A unique Gemini capability: transcribing a video that has no built-in transcript. Other AI platforms can't do this yet. The resulting subtitle file became the raw material that powered everything else — infographics, webpages, and more.
+          </p>
+          <div class="insight-callout" style="margin: 1rem 0;">
+            <strong>Why this matters:</strong> Knowing that only Gemini could transcribe this video — that's domain expertise about AI capabilities, not just the movie.
+          </div>
+          <div class="timeline-links">
+            <a href="https://gemini.google.com/share/50c6dde9e006" target="_blank" class="timeline-link link-gemini">✦ Transcription Process</a>
+            <a href="https://docs.google.com/document/d/1dfDLUzFlsD4JwfzctjCc8asLVjSB3gGzwWYz63cYfb0/edit" target="_blank" class="timeline-link link-drive">📄 Subtitle File</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3: NotebookLM -->
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <div class="timeline-step step-notebooklm">◈ Step 3 · NotebookLM</div>
+          <h3>Quick Infographic Exploration</h3>
+          <p>
+            NotebookLM generated infographics rapidly — great for quick visual exploration. But the standard infographic was too brief to capture the story's complexity, and the detailed version introduced spelling errors. This is the reality of AI: you test, evaluate, and decide what works.
+          </p>
+          <div class="insight-callout" style="margin: 1rem 0;">
+            <strong>Taste in action:</strong> Recognizing "this is neat but not enough" is a creative judgment call — the kind machines can't make for you.
+          </div>
+          <div class="timeline-links">
+            <a href="https://notebooklm.google.com/notebook/537c870a-3838-4485-8df5-137c217148c1" target="_blank" class="timeline-link link-notebooklm">◈ Notebook</a>
+            <a href="https://notebooklm.google.com/notebook/537c870a-3838-4485-8df5-137c217148c1/artifact/80ae2dc1-242e-4e54-8592-075fd3ad4851?utm_source=nlm_web_share&utm_medium=google_oo&utm_campaign=art_share_2" target="_blank" class="timeline-link link-notebooklm">◈ Standard</a>
+            <a href="https://notebooklm.google.com/notebook/537c870a-3838-4485-8df5-137c217148c1/artifact/76a14814-476c-40d7-8523-eda74c6fb9b9?utm_source=nlm_web_share&utm_medium=google_oo&utm_campaign=art_share_2" target="_blank" class="timeline-link link-notebooklm">◈ Detailed</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 4: ChatGPT -->
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <div class="timeline-step step-chatgpt">◆ Step 4 · ChatGPT</div>
+          <h3>Multilingual Infographics &amp; Interactive Page</h3>
+          <p>
+            Using the transcribed subtitles as input, ChatGPT produced detailed character/timeline infographics in three languages: English, Chinese, and Cantonese — reflecting the trilingual reality of Hong Kong. It also built an alternative interactive webpage with a different design approach.
+          </p>
+          <div class="timeline-links">
+            <a href="https://chatgpt.com/share/69f6aa2c-d908-839b-a163-829929e556a5" target="_blank" class="timeline-link link-chatgpt">◆ Process</a>
+            <a href="https://drive.google.com/file/d/10FYFePaG7Hvy5LDbr1q2d1VDUfVIf84q/view" target="_blank" class="timeline-link link-drive">🖼 English</a>
+            <a href="https://drive.google.com/file/d/182ynKTAO-IXe0Llt-Pzckge8IwCl2B5K/view" target="_blank" class="timeline-link link-drive">🖼 中文</a>
+            <a href="https://drive.google.com/file/d/1IfjXAYalelZSD3qKRhPSNp-jJPBLl6N8/view" target="_blank" class="timeline-link link-drive">🖼 粵語</a>
+            <a href="https://kr48vr.github.io/ColdWar_ChatGPT/" target="_blank" class="timeline-link link-drive">🌐 Interactive Webpage</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 5: Claude -->
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <div class="timeline-step step-claude">⬡ Step 5 · Claude</div>
+          <h3>Adding Read-Aloud to the Timeline</h3>
+          <p>
+            Gemini's interactive webpage was great, but it lacked audio narration. Gemini had trouble adding it, so I turned to Claude — which successfully added read-aloud functionality. This is the essence of ensemble work: when one AI hits a wall, another can pick up seamlessly.
+          </p>
+          <div class="insight-callout" style="margin: 1rem 0;">
+            <strong>Ensemble thinking:</strong> Not "which AI is best?" but "which AI is best <em>for this specific task right now</em>?"
+          </div>
+          <div class="timeline-links">
+            <a href="https://kr48vr.github.io/ColdWar_Claude/" target="_blank" class="timeline-link link-claude">⬡ Claude + Read Aloud Page</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 6: Codex -->
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <div class="timeline-step" style="color: var(--codex-color);">⬢ Step 6 · Codex</div>
+          <h3>Multi-Voice Read Aloud</h3>
+          <p>
+            Building on Claude's read-aloud concept, Codex took it further — adding a floating read-aloud panel with the ability to choose between multiple voices. Each platform adds its own layer: this is the ensemble at its finest.
+          </p>
+          <div class="timeline-links">
+            <a href="https://kr48vr.github.io/ColdWar-Codex-/" target="_blank" class="timeline-link" style="color: var(--codex-color); border-color: var(--codex-color);">⬢ Codex Interactive Page</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 7: The Gathering Storm -->
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <div class="timeline-step step-youtube">▶ Coda · A Personal Touch</div>
+          <h3>The Gathering Storm</h3>
+          <p>
+            In the ending scene of Cold War, the two protagonists — played by Aaron Kwok and Tony Leung Ka-fai — share a moment of mutual respect and discuss Churchill's "The Gathering Storm." It's a beautiful exchange that captures the film's essence: adversaries who respect each other's intellect. I clipped this scene because it resonates.
+          </p>
+          <div class="timeline-links">
+            <a href="https://www.youtube.com/watch?v=A0n1RaS4FDA" target="_blank" class="timeline-link link-youtube">▶ Watch the Scene</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 7: This Website -->
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <div class="timeline-step step-meta">★ Step 7 · Meta</div>
+          <h3>This Website — The Final Layer</h3>
+          <p>
+            And finally, this very page you're reading: a showcase built with Claude, documenting the entire process. It's the ensemble reflecting on itself — proof that the method works, that AI amplifies human creativity, and that the conductor matters as much as the instruments.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===== VIDEO SECTION ===== -->
+<section class="video-section" id="coda">
+  <div class="section-inner">
+    <div class="section-header fade-up">
+      <div class="section-label">The Coda</div>
+      <h2 class="section-title">"The Gathering Storm"</h2>
+      <p class="section-subtitle">
+        The scene that inspired this whole project — two brilliant adversaries, one shared moment of understanding.
+      </p>
+    </div>
+    <div class="video-wrapper fade-up">
+      <iframe
+        src="https://www.youtube.com/embed/A0n1RaS4FDA"
+        title="Cold War - The Gathering Storm Scene"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen
+      ></iframe>
+    </div>
+  </div>
+</section>
+
+<!-- ===== QUOTE ===== -->
+<section class="quote-section">
+  <div class="quote-block fade-up">
+    <p class="quote-text">
+      The future of creative work isn't AI replacing humans.
+      It's humans who know how to orchestrate AI — choosing the right instrument
+      for each moment, iterating with taste, and assembling an ensemble
+      that produces something no single tool could achieve alone.
+    </p>
+    <p class="quote-attr">— The Ensemble Method</p>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <p>
+    Built with ⬡ Claude &nbsp;·&nbsp; Source material from ▶ YouTube &nbsp;·&nbsp; Powered by ✦ Gemini, ◆ ChatGPT, ◈ NotebookLM
+  </p>
+  <p style="margin-top: 0.5rem;">
+    <a href="https://drive.google.com/drive/folders/1iyJsff963VX82k1wqRmYEvXyD4R0V8_7?usp=drive_link" target="_blank">All outputs on Google Drive</a>
+    &nbsp;·&nbsp;
+    寒戰 Cold War Ensemble Project, 2026
+  </p>
+</footer>
+
+<!-- ===== JAVASCRIPT ===== -->
+<script>
+// ===== PARTICLES =====
+(function createParticles() {
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 40; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.animationDelay = Math.random() * 8 + 's';
+    p.style.animationDuration = (6 + Math.random() * 6) + 's';
+    p.style.width = p.style.height = (1 + Math.random() * 3) + 'px';
+    container.appendChild(p);
+  }
+})();
+
+// ===== SCROLL PROGRESS BAR =====
+const progressBar = document.getElementById('progressBar');
+function updateProgress() {
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const progress = (scrollTop / docHeight) * 100;
+  progressBar.style.width = progress + '%';
+}
+
+// ===== NAVBAR HIDE/SHOW =====
+let lastScroll = 0;
+const navbar = document.getElementById('navbar');
+function handleNavbar() {
+  const currentScroll = window.scrollY;
+  if (currentScroll > lastScroll && currentScroll > 100) {
+    navbar.classList.add('hidden');
+  } else {
+    navbar.classList.remove('hidden');
+  }
+  lastScroll = currentScroll;
+}
+
+// ===== ACTIVE NAV LINK =====
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-links a');
+function updateActiveLink() {
+  const scrollPos = window.scrollY + 200;
+  sections.forEach(section => {
+    const top = section.offsetTop;
+    const height = section.offsetHeight;
+    const id = section.getAttribute('id');
+    if (scrollPos >= top && scrollPos < top + height) {
+      navLinks.forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === '#' + id) link.classList.add('active');
+      });
+    }
+  });
+}
+
+// ===== INTERSECTION OBSERVER FOR ANIMATIONS =====
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.15, rootMargin: '0px 0px -50px 0px' });
+
+document.querySelectorAll('.fade-up, .timeline-item').forEach(el => observer.observe(el));
+
+// ===== COUNTER ANIMATION =====
+const counterObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const el = entry.target;
+      const target = parseInt(el.getAttribute('data-target'));
+      let current = 0;
+      const step = Math.max(1, Math.floor(target / 30));
+      const timer = setInterval(() => {
+        current += step;
+        if (current >= target) {
+          current = target;
+          clearInterval(timer);
+        }
+        el.textContent = current;
+      }, 50);
+      counterObserver.unobserve(el);
+    }
+  });
+}, { threshold: 0.5 });
+
+document.querySelectorAll('.stat-number').forEach(el => counterObserver.observe(el));
+
+// ===== SCROLL EVENT =====
+window.addEventListener('scroll', () => {
+  requestAnimationFrame(() => {
+    updateProgress();
+    handleNavbar();
+    updateActiveLink();
+  });
+}, { passive: true });
+
+// ===== SMOOTH SCROLL FOR NAV LINKS =====
+navLinks.forEach(link => {
+  link.addEventListener('click', (e) => {
+    e.preventDefault();
+    const target = document.querySelector(link.getAttribute('href'));
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+});
+
+// ===== ENSEMBLE CIRCLE LAYOUT =====
+function layoutEnsemble() {
+  const diagram = document.getElementById('ensembleDiagram');
+  if (!diagram) return;
+  const nodes = diagram.querySelectorAll('.ensemble-node');
+  const svg = document.getElementById('ensembleLines');
+  const w = diagram.offsetWidth, h = diagram.offsetHeight;
+  const cx = w / 2, cy = h / 2;
+  const nodeSize = nodes[0] ? nodes[0].offsetWidth : 110;
+  const radius = (Math.min(w, h) - nodeSize) / 2;
+  const count = nodes.length;
+  const positions = [];
+
+  // Place nodes in a circle, starting at top (-90deg), clockwise
+  nodes.forEach((node, i) => {
+    const angle = (-Math.PI / 2) + (2 * Math.PI * i / count);
+    const x = cx + radius * Math.cos(angle);
+    const y = cy + radius * Math.sin(angle);
+    node.style.position = 'absolute';
+    node.style.left = (x - nodeSize / 2) + 'px';
+    node.style.top = (y - nodeSize / 2) + 'px';
+    positions.push({ x, y });
+  });
+
+  // Draw SVG lines
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  let lines = '';
+  // Lines from center to each node
+  positions.forEach(p => {
+    lines += `<line x1="${cx}" y1="${cy}" x2="${p.x}" y2="${p.y}"/>`;
+  });
+  // Outer ring connecting adjacent nodes
+  positions.forEach((p, i) => {
+    const next = positions[(i + 1) % count];
+    lines += `<line x1="${p.x}" y1="${p.y}" x2="${next.x}" y2="${next.y}" style="opacity:0.3;"/>`;
+  });
+  svg.innerHTML = lines;
+}
+layoutEnsemble();
+window.addEventListener('resize', layoutEnsemble);
+
+// ===== ENSEMBLE NODE HOVER =====
+document.querySelectorAll('.ensemble-node').forEach(node => {
+  node.addEventListener('click', () => {
+    node.classList.toggle('active');
+  });
+});
+
+// ===== INITIAL STATE =====
+updateProgress();
+</script>
+
+</body>
+</html>
